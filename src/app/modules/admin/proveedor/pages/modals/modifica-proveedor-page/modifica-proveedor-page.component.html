@@ -1,0 +1,284 @@
+<div class="flex flex-col max-w-3xl md:min-w-200 max -m-6 height-dialog">
+    <!-- Header -->
+    <div class="flex flex-0 items-center justify-between h-16 pr-3 sm:pr-5 pl-6 sm:pl-8 bg-primary text-on-primary">
+        <div class="text-lg font-medium">Modifica Proveedor</div>
+        <button mat-icon-button [tabIndex]="-1" (click)="cerrarVentanaEmergente()">
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Compose form -->
+    <form class="flex flex-col flex-auto p-6 sm:p-8 overflow-y-auto" [formGroup]="actualizaProveedorForm">
+        @if (isMobilSize()) {
+        <div class="flex flex-wrap space-y-2">
+            <div class="w-full">
+                <!-- Número de Documento -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Número de Documento</mat-label>
+                    <input autocomplete="off" matInput formControlName="numeroDocumento" maxlength="25" required>
+                    <mat-error *ngIf="actualizaProveedorForm.get('numeroDocumento').hasError('required')">
+                        Número de Documento es requerido
+                    </mat-error>
+                    <mat-error *ngIf="actualizaProveedorForm.get('numeroDocumento')?.hasError('onlyNumbersForm')">
+                        Ingrese solo números.
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="w-full">
+                <!-- Razon Social -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Razon Social</mat-label>
+                    <input autocomplete="off" matInput formControlName="razonSocial" maxlength="50" required>
+                    <mat-error *ngIf="actualizaProveedorForm.get('razonSocial').hasError('required')">
+                        Razon Social es requerido
+                    </mat-error>
+                    <mat-error *ngIf="actualizaProveedorForm.get('razonSocial')?.hasError('onlyLettersForm')">
+                        Ingrese solo caracteres.
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="w-full">
+                <!-- Nombre del Comercial -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Nombre del Comercial</mat-label>
+                    <input autocomplete="off" matInput formControlName="nombreComercial" maxlength="50" required>
+                    <mat-error *ngIf="actualizaProveedorForm.get('nombreComercial').hasError('required')">
+                        Nombre del Comercial es requerido
+                    </mat-error>
+                    <mat-error *ngIf="actualizaProveedorForm.get('nombreComercial')?.hasError('onlyLettersForm')">
+                        Ingrese solo caracteres.
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="w-full">
+                <!-- Correo Electrónico -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Correo Electrónico</mat-label>
+                    <input autocomplete="off" matInput formControlName="correoElectronico" maxlength="50" required>
+                    <mat-error *ngIf="actualizaProveedorForm.get('correoElectronico').hasError('required')">
+                        Correo Electrónico es requerido
+                    </mat-error>
+                    <mat-error *ngIf="actualizaProveedorForm.get('correoElectronico')?.hasError('invalidEmail')">
+                        Ingrese un correo válido.
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="w-full">
+                <!-- Celular -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Celular</mat-label>
+                    <input autocomplete="off" matInput formControlName="celular" maxlength="50">
+                    <mat-error *ngIf="actualizaProveedorForm.get('celular')?.hasError('onlyPhoneNumbersForm')">
+                        Ingrese un celular válido.
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="w-full">
+                <!-- Dirección -->
+                <mat-form-field class="w-full" [appearance]="'outline'">
+                    <mat-label>Dirección</mat-label>
+                    <input matInput formControlName="direccion" />
+                </mat-form-field>
+            </div>
+
+            <div class="w-full ">
+                <div class="flex justify-center items-center gap-2 mb-4">
+                    <div
+                        class="relative flex items-center justify-center w-32 h-32 rounded-full overflow-hidden ring-4 ring-bg-card bg-gray-100 group">
+
+                        <!-- Imagen Container -->
+                        <ng-container *ngIf="selectedFiles?.length > 0 || foto; else noImage">
+                            <img class="absolute inset-0 object-cover object-center w-full h-full"
+                                [src]="selectedFiles || foto">
+                        </ng-container>
+
+                        <!-- Plantilla para cuando no hay imagen -->
+                        <ng-template #noImage>
+                            <div
+                                class="flex flex-col items-center justify-center w-full h-full bg-gray-200 text-gray-600">
+                                <span class="text-lg font-semibold">SIN IMAGEN</span>
+                                <span *ngIf="iniciales" class="text-4xl font-bold uppercase">{{ iniciales }}</span>
+                            </div>
+                        </ng-template>
+
+                        <!-- Controles para subir/eliminar avatar -->
+                        <div
+                            class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <!-- Icono de la cámara para subir una nueva foto -->
+                            <label
+                                class="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer hover:bg-hover"
+                                for="avatar-file-input" matRipple>
+                                <mat-icon class="text-white" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                            </label>
+                            <!-- Input de archivo -->
+                            <input id="avatar-file-input" type="file" class="hidden "
+                                [accept]="'image/jpeg, image/png, image/webp'" (change)="onFileSelected($event)" />
+
+                            @if (selectedFiles?.length > 0 || foto !== "" ) {
+                            <!-- Icono de eliminar imagen -->
+                            <button mat-icon-button class="ml-2 text-white hover:text-red-500"
+                                aria-label="Eliminar avatar" (click)="eliminarFoto()">
+                                <mat-icon class="text-white" [svgIcon]="'heroicons_outline:trash'"
+                                    aria-hidden="true"></mat-icon>
+                            </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="w-full flex justify-between">
+                <button class="mobil-btn" mat-stroked-button color="accent" type="button"
+                    (click)="cerrarVentanaEmergente()">
+                    <span>Cancelar</span>
+                </button>
+                <span class="w-4"></span>
+                <button class="mobil-btn" mat-flat-button color="primary" type="button" (click)="UpdateAsync()"
+                    [disabled]="actualizaProveedorForm.invalid || isCallingService">
+                    <span *ngIf="!actualizaProveedorForm.disabled">Guardar</span>
+                    <mat-progress-spinner *ngIf="actualizaProveedorForm.disabled" [diameter]="24"
+                        mode="indeterminate"></mat-progress-spinner>
+                </button>
+            </div>
+        </div>
+
+        } @else {
+
+        <div class="flex justify-between gap-4 mb-2">
+            <!-- Número de Documento -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Número de Documento</mat-label>
+                <input autocomplete="off" matInput formControlName="numeroDocumento" maxlength="25" required>
+                <mat-error *ngIf="actualizaProveedorForm.get('numeroDocumento').hasError('required')">
+                    Número de Documento es requerido
+                </mat-error>
+                <mat-error *ngIf="actualizaProveedorForm.get('numeroDocumento')?.hasError('onlyNumbersForm')">
+                    Ingrese solo números.
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <div class="flex justify-between gap-4 mb-2">
+            <!-- Razon Social -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Razon Social</mat-label>
+                <input autocomplete="off" matInput formControlName="razonSocial" maxlength="50" required>
+                <mat-error *ngIf="actualizaProveedorForm.get('razonSocial').hasError('required')">
+                    Razon Social es requerido
+                </mat-error>
+                <mat-error *ngIf="actualizaProveedorForm.get('razonSocial')?.hasError('onlyLettersForm')">
+                    Ingrese solo caracteres.
+                </mat-error>
+            </mat-form-field>
+            <!-- Nombre del Comercial -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Nombre del Comercial</mat-label>
+                <input autocomplete="off" matInput formControlName="nombreComercial" maxlength="50" required>
+                <mat-error *ngIf="actualizaProveedorForm.get('nombreComercial').hasError('required')">
+                    Nombre del Comercial es requerido
+                </mat-error>
+                <mat-error *ngIf="actualizaProveedorForm.get('nombreComercial')?.hasError('onlyLettersForm')">
+                    Ingrese solo caracteres.
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <div class="flex justify-between gap-4 mb-2">
+            <!-- Correo Electrónico -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Correo Electrónico</mat-label>
+                <input autocomplete="off" matInput formControlName="correoElectronico" maxlength="50" required>
+                <mat-error *ngIf="actualizaProveedorForm.get('correoElectronico').hasError('required')">
+                    Correo Electrónico es requerido
+                </mat-error>
+                <mat-error *ngIf="actualizaProveedorForm.get('correoElectronico')?.hasError('invalidEmail')">
+                    Ingrese un correo válido.
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <div class="flex justify-between gap-4">
+
+            <!-- Celular -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Celular</mat-label>
+                <input autocomplete="off" matInput formControlName="celular" maxlength="20">
+                <mat-error *ngIf="actualizaProveedorForm.get('celular')?.hasError('onlyPhoneNumbersForm')">
+                    Ingrese un celular válido.
+                </mat-error>
+            </mat-form-field>
+
+            <!-- Dirección -->
+            <mat-form-field class="flex-1" [appearance]="'outline'">
+                <mat-label>Dirección</mat-label>
+                <input matInput formControlName="direccion" />
+            </mat-form-field>
+        </div>
+
+        <div class="flex justify-center items-center gap-4">
+            <div
+                class="relative flex items-center justify-center w-32 h-32 rounded-full overflow-hidden ring-4 ring-bg-card bg-gray-100 group">
+
+                <!-- Imagen Container -->
+                <ng-container *ngIf="selectedFiles?.length > 0 || foto; else noImage">
+                    <img class="absolute inset-0 object-cover object-center w-full h-full"
+                        [src]="selectedFiles || foto">
+                </ng-container>
+
+                <!-- Plantilla para cuando no hay imagen -->
+                <ng-template #noImage>
+                    <div class="flex flex-col items-center justify-center w-full h-full bg-gray-200 text-gray-600">
+                        <span class="text-lg font-semibold">SIN IMAGEN</span>
+                    </div>
+                </ng-template>
+
+                <!-- Controles para subir/eliminar avatar -->
+                <div
+                    class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <!-- Icono de la cámara para subir una nueva foto -->
+                    <label class="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer hover:bg-hover"
+                        for="avatar-file-input" matRipple>
+                        <mat-icon class="text-white" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                    </label>
+                    <!-- Input de archivo -->
+                    <input id="avatar-file-input" type="file" class="hidden"
+                        [accept]="'image/jpeg, image/png, image/webp'" (change)="onFileSelected($event)" />
+
+                    @if (selectedFiles?.length > 0 || foto !== "" ) {
+                    <!-- Icono de eliminar imagen -->
+                    <button mat-icon-button class="ml-2 text-white hover:text-red-500" aria-label="Eliminar avatar"
+                        (click)="eliminarFoto()">
+                        <mat-icon class="text-white" [svgIcon]="'heroicons_outline:trash'"
+                            aria-hidden="true"></mat-icon>
+                    </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Actions -->
+        <div class="flex justify-end mt-2">
+            <button class="px-8" mat-stroked-button [color]="'accent'" type="button" (click)="cerrarVentanaEmergente()">
+                <span> Cancelar </span>
+            </button>
+            <button class="  hidden sm:inline-flex ml-3 sm:w-40 sm:h-10 sm:items-center sm:justify-center"
+                mat-flat-button [color]="'primary'" type="button"
+                [disabled]="actualizaProveedorForm.invalid || isCallingService" (click)="UpdateAsync()">
+                <span *ngIf="!actualizaProveedorForm.disabled">
+                    Guardar
+                </span>
+                <mat-progress-spinner *ngIf="actualizaProveedorForm.disabled" [diameter]="24" [mode]="'indeterminate'">
+                </mat-progress-spinner>
+            </button>
+        </div>
+        }
+
+    </form>
+</div>
